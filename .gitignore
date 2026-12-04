@@ -1,0 +1,22 @@
+# macOS / OS files
+.DS_Store
+Thumbs.db
+
+# .NET build & test artifacts
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+TestResults/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.idea/
+.vscode/
+
+# SQLite local database files
+*.db
+*.db-shm
+*.db-wal

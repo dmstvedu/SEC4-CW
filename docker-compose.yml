@@ -1,0 +1,55 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: simple-schedule-web
+    ports:
+      - "${APP_PORT:-5080}:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Data Source=/app/App_Data/schedule.db
+    volumes:
+      - schedule_data:/app/App_Data
+    restart: unless-stopped
+
+  unit-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.tests
+    profiles:
+      - test
+    command: >
+      dotnet test tests/SimpleSchedule.UnitTests/SimpleSchedule.UnitTests.csproj
+      -c Release --no-build --logger "console;verbosity=normal"
+
+  selenium:
+    image: selenium/standalone-chromium:latest
+    container_name: simple-schedule-selenium
+    ports:
+      - "14444:4444"
+    shm_size: 2gb
+    profiles:
+      - test
+
+  e2e-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.tests
+    profiles:
+      - test
+    depends_on:
+      - web
+      - selenium
+    environment:
+      - APP_BASE_URL=http://web:8080
+      - SELENIUM_REMOTE_URL=http://selenium:4444/wd/hub
+      - SCREENSHOT_DIR=/screenshots
+    volumes:
+      - ./TestScreenshots:/screenshots
+    command: >
+      dotnet test tests/SimpleSchedule.SeleniumTests/SimpleSchedule.SeleniumTests.csproj
+      -c Release --no-build --logger "console;verbosity=normal"
+
+volumes:
+  schedule_data:

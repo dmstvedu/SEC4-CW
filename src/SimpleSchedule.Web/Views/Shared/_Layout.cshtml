@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Simple Schedule</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a asp-controller="Schedule" asp-action="Index" class="brand" id="nav-brand">
+                <span class="brand-badge">&gt;_</span>
+                <div>
+                    <div class="brand-title">Simple Schedule</div>
+                    <div class="brand-subtitle">Розклад занять (ASP.NET Core MVC)</div>
+                </div>
+            </a>
+
+            <nav class="nav-actions">
+                <a asp-controller="Schedule" asp-action="Index" class="btn btn-secondary" id="nav-schedule">
+                    Розклад
+                </a>
+                <a asp-controller="Tags" asp-action="Index" class="btn btn-secondary" id="nav-tags">
+                    Теги
+                </a>
+                <a asp-controller="Schedule" asp-action="Create" class="btn btn-primary" id="nav-add-slot">
+                    + Додати заняття
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        @if (TempData["SuccessMessage"] is string successMsg)
+        {
+            <div class="alert alert-success" data-testid="flash-success">
+                @successMsg
+            </div>
+        }
+        @if (TempData["ErrorMessage"] is string errorMsg)
+        {
+            <div class="alert alert-danger" data-testid="flash-error">
+                @errorMsg
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            Simple Schedule &copy; 2026 — Курсова робота з тестування ПЗ у середовищі .NET
+        </div>
+    </footer>
+</body>
+</html>

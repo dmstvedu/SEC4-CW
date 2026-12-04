@@ -1,0 +1,74 @@
+@model ScheduleSlot
+@{
+    ViewData["Title"] = "Додати заняття";
+    var tags = ViewBag.Tags as List<Tag> ?? new List<Tag>();
+}
+
+<div class="card-panel">
+    <h1 class="page-title" style="margin-bottom: 16px;">Нове заняття у розкладі</h1>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger" data-testid="validation-alert">
+            <div asp-validation-summary="All"></div>
+        </div>
+    }
+
+    <form asp-controller="Schedule" asp-action="Create" method="post" novalidate id="slot-create-form">
+        @Html.AntiForgeryToken()
+
+        <div class="form-group">
+            <label asp-for="Activity" class="form-label">Назва дисципліни / заняття</label>
+            <input asp-for="Activity" class="form-control" id="input-activity" placeholder="Наприклад: Комп'ютерні мережі" />
+            <span asp-validation-for="Activity" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="DayOfWeek" class="form-label">День тижня</label>
+            <select asp-for="DayOfWeek" class="form-control" id="select-day">
+                @foreach (var day in DayOfWeekExtensions.AllDays)
+                {
+                    <option value="@day">@day.ToUkrainianName()</option>
+                }
+            </select>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="StartTime" class="form-label">Час початку (ГГ:ХХ)</label>
+                <input type="text"
+                       name="StartTime"
+                       id="input-start-time"
+                       value="@Model.StartTime.ToString(@"hh\:mm")"
+                       class="form-control"
+                       placeholder="08:30" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="EndTime" class="form-label">Час завершення (ГГ:ХХ)</label>
+                <input type="text"
+                       name="EndTime"
+                       id="input-end-time"
+                       value="@Model.EndTime.ToString(@"hh\:mm")"
+                       class="form-control"
+                       placeholder="10:05" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="TagId" class="form-label">Категорія (тег)</label>
+            <select asp-for="TagId" class="form-control" id="select-tag">
+                <option value="">— Без категорії —</option>
+                @foreach (var tag in tags)
+                {
+                    <option value="@tag.Id">@tag.Title</option>
+                }
+            </select>
+        </div>
+
+        <div class="form-actions">
+            <a asp-controller="Schedule" asp-action="Index" class="btn btn-secondary">Скасувати</a>
+            <button type="submit" class="btn btn-primary" id="btn-submit-slot">Зберегти заняття</button>
+        </div>
+    </form>
+</div>

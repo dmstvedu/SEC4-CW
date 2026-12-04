@@ -1,0 +1,74 @@
+@model List<Tag>
+@{
+    ViewData["Title"] = "Категорії (теги)";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title" id="tags-heading"># Категорії занять (Теги)</h1>
+        <p class="page-subtitle">Керування кольоровими мітками для класифікації занять</p>
+    </div>
+    <div>
+        <a asp-controller="Tags" asp-action="Create" class="btn btn-primary" id="btn-create-tag">
+            + Створити тег
+        </a>
+    </div>
+</div>
+
+<div class="table-card">
+    <table class="data-table" id="tags-table">
+        <thead>
+            <tr>
+                <th>Назва тегу</th>
+                <th>Колір (HEX)</th>
+                <th style="text-align: right;">Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr>
+                    <td colspan="3" style="text-align: center; color: var(--text-muted);">
+                        Жодного тегу ще не створено.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var tag in Model)
+                {
+                    <tr data-testid="tag-row" data-tag-title="@tag.Title">
+                        <td>
+                            <span class="tag-badge" style="border-color: @tag.HexColor;">
+                                <span class="color-dot" style="background-color: @tag.HexColor;"></span>
+                                @tag.Title
+                            </span>
+                        </td>
+                        <td>@tag.HexColor</td>
+                        <td style="text-align: right;">
+                            <a asp-controller="Tags"
+                               asp-action="Edit"
+                               asp-route-id="@tag.Id"
+                               class="btn btn-secondary btn-sm"
+                               data-testid="edit-tag-btn">
+                                Редагувати
+                            </a>
+                            <form asp-controller="Tags"
+                                  asp-action="Delete"
+                                  asp-route-id="@tag.Id"
+                                  method="post"
+                                  class="inline-form">
+                                @Html.AntiForgeryToken()
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm"
+                                        data-testid="delete-tag-btn">
+                                    Видалити
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

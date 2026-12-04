@@ -1,0 +1,14 @@
+FROM mcr.microsoft.com/dotnet/sdk:8.0
+WORKDIR /workspace
+
+COPY ["SimpleSchedule.sln", "./"]
+COPY ["src/SimpleSchedule.Web/SimpleSchedule.Web.csproj", "src/SimpleSchedule.Web/"]
+COPY ["tests/SimpleSchedule.UnitTests/SimpleSchedule.UnitTests.csproj", "tests/SimpleSchedule.UnitTests/"]
+COPY ["tests/SimpleSchedule.SeleniumTests/SimpleSchedule.SeleniumTests.csproj", "tests/SimpleSchedule.SeleniumTests/"]
+
+RUN dotnet restore "SimpleSchedule.sln"
+
+COPY ["src/", "src/"]
+COPY ["tests/", "tests/"]
+
+RUN dotnet build "SimpleSchedule.sln" -c Release --no-restore

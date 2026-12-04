@@ -1,0 +1,105 @@
+@model ScheduleIndexViewModel
+@{
+    ViewData["Title"] = "Тижневий розклад";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title" id="schedule-heading"># Тижневий розклад занять</h1>
+        <p class="page-subtitle" data-testid="total-slots-count">
+            Всього занять у розкладі: <strong>@Model.TotalSlotsCount</strong>
+        </p>
+    </div>
+    <div>
+        <a asp-controller="Schedule" asp-action="Create" class="btn btn-primary" id="btn-create-slot">
+            + Нове заняття
+        </a>
+    </div>
+</div>
+
+<div class="filter-bar" data-testid="tag-filter-bar">
+    <span class="filter-label">Фільтр за категорією:</span>
+    <a asp-controller="Schedule"
+       asp-action="Index"
+       class="filter-chip @(Model.SelectedTagId == null ? "active" : "")"
+       data-testid="filter-all">
+        Усі заняття
+    </a>
+    @foreach (var tag in Model.Tags)
+    {
+        <a asp-controller="Schedule"
+           asp-action="Index"
+           asp-route-tagId="@tag.Id"
+           class="filter-chip @(Model.SelectedTagId == tag.Id ? "active" : "")"
+           data-testid="filter-tag-@tag.Title">
+            <span class="color-dot" style="background-color: @tag.HexColor;"></span>
+            @tag.Title
+        </a>
+    }
+</div>
+
+<div class="schedule-grid" id="schedule-grid">
+    @foreach (var day in DayOfWeekExtensions.AllDays)
+    {
+        var daySlots = Model.Days.TryGetValue(day, out var list) ? list : new List<ScheduleSlot>();
+        <section class="day-column" data-testid="day-column-@day">
+            <div class="day-header">
+                <span class="day-name">@day.ToUkrainianName()</span>
+                <span class="day-count">@daySlots.Count</span>
+            </div>
+
+            <div class="slots-list">
+                @if (daySlots.Count > 0)
+                {
+                    @foreach (var slot in daySlots)
+                    {
+                        var borderColor = slot.Tag?.HexColor ?? "#456882";
+                        <article class="slot-card"
+                                 style="border-left-color: @borderColor;"
+                                 data-testid="slot-card"
+                                 data-slot-activity="@slot.Activity">
+                            <div class="slot-top">
+                                <span class="slot-time">@slot.FormattedTimeRange</span>
+                                @if (slot.Tag is not null)
+                                {
+                                    <span class="tag-badge" style="border-color: @slot.Tag.HexColor;">
+                                        <span class="color-dot" style="background-color: @slot.Tag.HexColor;"></span>
+                                        @slot.Tag.Title
+                                    </span>
+                                }
+                            </div>
+
+                            <div class="slot-activity">@slot.Activity</div>
+
+                            <div class="slot-actions">
+                                <a asp-controller="Schedule"
+                                   asp-action="Edit"
+                                   asp-route-id="@slot.Id"
+                                   class="btn btn-secondary btn-sm"
+                                   data-testid="edit-slot-btn">
+                                    Редагувати
+                                </a>
+                                <form asp-controller="Schedule"
+                                      asp-action="Delete"
+                                      asp-route-id="@slot.Id"
+                                      method="post"
+                                      class="inline-form">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm"
+                                            data-testid="delete-slot-btn">
+                                        Видалити
+                                    </button>
+                                </form>
+                            </div>
+                        </article>
+                    }
+                }
+                else
+                {
+                    <div class="empty-day">Немає занять</div>
+                }
+            </div>
+        </section>
+    }
+</div>
